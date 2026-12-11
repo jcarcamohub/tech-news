@@ -1,0 +1,64 @@
+# Fetches all news sources and publishes the site to GitHub Pages.
+# Runs every 30 minutes, on every push to main, and when you click "Run workflow".
+name: Update news
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 min (UTC). GitHub may delay scheduled runs a little.
+    - cron: "11 4 1 * *"     # monthly keep-alive (see the keepalive job below)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.schedule != '11 4 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Download the currently published news (keeps articles if a source is briefly down)
+        run: curl -fsSL "${{ steps.pages.outputs.base_url }}/data.json" -o seed.json || echo "No previous data (first run)"
+
+      - name: Fetch news and build the site
+        env:
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}   # optional; add under Settings > Secrets > Actions
+        run: |
+          if [ -f seed.json ]; then python3 app.py --build site --seed seed.json; else python3 app.py --build site; fi
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  # GitHub pauses scheduled workflows in a public repo after 60 days without activity.
+  # An empty commit once a month keeps the 30-minute updates running.
+  keepalive:
+    if: github.event.schedule == '11 4 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Keep scheduled news updates active"
+          git push

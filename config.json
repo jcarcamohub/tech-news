@@ -1,0 +1,73 @@
+{
+  "settings": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "refresh_minutes": 30,
+    "max_age_days": 7,
+    "max_items_per_source": 40,
+    "request_timeout_seconds": 15,
+    "fetch_workers": 8,
+    "rate_limit_backoff_minutes": 60,
+    "cache_file": "data/cache.json"
+  },
+
+  "topics": {
+    "security": {
+      "label": "Hacking & Cybersecurity",
+      "short": "Security",
+      "sources": [
+        { "name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews" },
+        { "name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/" },
+        { "name": "Krebs on Security", "url": "https://krebsonsecurity.com/feed/" },
+        { "name": "Dark Reading", "url": "https://www.darkreading.com/rss.xml" },
+        { "name": "SecurityWeek", "url": "https://www.securityweek.com/feed/" },
+        { "name": "Schneier on Security", "url": "https://www.schneier.com/feed/atom/" },
+        { "name": "NewsAPI: cybersecurity", "type": "newsapi", "api_key_env": "NEWSAPI_KEY",
+          "query": "cybersecurity OR ransomware OR \"data breach\" OR vulnerability OR hackers" }
+      ]
+    },
+
+    "ai": {
+      "label": "AI",
+      "short": "AI",
+      "sources": [
+        { "name": "MIT Technology Review (AI)", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed" },
+        { "name": "TechCrunch (AI)", "url": "https://techcrunch.com/category/artificial-intelligence/feed/" },
+        { "name": "The Verge (AI)", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" },
+        { "name": "VentureBeat (AI)", "url": "https://venturebeat.com/category/ai/feed/" },
+        { "name": "Ars Technica (AI)", "url": "https://arstechnica.com/ai/feed/" },
+        { "name": "Google AI Blog", "url": "https://blog.google/technology/ai/rss/" },
+        { "name": "OpenAI News", "url": "https://openai.com/news/rss.xml" },
+        { "name": "NewsAPI: AI", "type": "newsapi", "api_key_env": "NEWSAPI_KEY",
+          "query": "\"artificial intelligence\" OR \"machine learning\" OR LLM OR \"generative AI\"" }
+      ]
+    },
+
+    "tech": {
+      "label": "Tech",
+      "short": "Tech",
+      "sources": [
+        { "name": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index" },
+        { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml" },
+        { "name": "TechCrunch", "url": "https://techcrunch.com/feed/" },
+        { "name": "Wired", "url": "https://www.wired.com/feed/rss" },
+        { "name": "Engadget", "url": "https://www.engadget.com/rss.xml" }
+      ]
+    },
+
+    "quantum": {
+      "label": "Quantum Computing",
+      "short": "Quantum",
+      "sources": [
+        { "name": "The Quantum Insider", "url": "https://thequantuminsider.com/feed/" },
+        { "name": "ScienceDaily (Quantum Computers)", "url": "https://www.sciencedaily.com/rss/computers_math/quantum_computers.xml" },
+        { "name": "Phys.org (Quantum Physics)", "url": "https://phys.org/rss-feed/physics-news/quantum-physics/" },
+        { "name": "Quanta Magazine", "url": "https://api.quantamagazine.org/feed/",
+          "keywords": ["quantum", "qubit", "entangle"] },
+        { "name": "Google News: quantum computing",
+          "url": "https://news.google.com/rss/search?q=%22quantum+computing%22+OR+qubit+when:7d&hl=en-US&gl=US&ceid=US:en" },
+        { "name": "arXiv quant-ph (research preprints)", "url": "https://rss.arxiv.org/rss/quant-ph", "enabled": false }
+      ]
+    }
+  }
+}

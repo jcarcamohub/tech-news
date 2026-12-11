@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tech News</title>
+<meta name="description" content="Latest news on cybersecurity, AI, tech and quantum computing">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tech News">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5d6673; --line: #e3e6ea;
+    --accent: #2457d6; --chip: #eef1f5;
+    --security: #c0392b; --ai: #7b3fc4; --tech: #1f7a8c; --quantum: #b8741a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --card: #1a1e24; --text: #e7eaee; --muted: #9aa4b1; --line: #2a3039;
+            --accent: #7aa2ff; --chip: #242a33;
+            --security: #ef7064; --ai: #b48cf0; --tech: #4fc1d6; --quantum: #e8a84c; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+           padding-top: env(safe-area-inset-top); }
+  .bar { max-width: 960px; margin: 0 auto;
+         padding: 12px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
+  input[type=search] { flex: 1; min-width: 0; height: 42px; padding: 0 12px; color: var(--text);
+                       font-size: 16px; /* 16px stops iOS zooming in on focus */
+                       background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  input[type=search]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line);
+           border-radius: 10px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  #refresh { height: 42px; min-width: 42px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+  #refresh svg { width: 18px; height: 18px; }
+  #refresh.spin svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Topic tabs: one line, swipe sideways on phones */
+  .tabs { display: flex; gap: 6px; margin: 10px -16px 0; padding: 0 16px 2px; overflow-x: auto;
+          scrollbar-width: none; scroll-snap-type: x proximity; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; height: 36px; border-radius: 999px; padding: 0 14px; font-size: 14px;
+         white-space: nowrap; scroll-snap-align: start; }
+  .tab[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .tab .n { opacity: .65; margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .status { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .status button { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 4px 0; }
+  #sources { display: none; margin-top: 6px; font-size: 13px; max-height: 45vh; overflow: auto;
+             background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  #sources.open { display: block; }
+  #sources div { display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+  #sources div:last-child { border-bottom: 0; }
+  #sources .s-name { flex: 1 1 55%; min-width: 0; }
+  #sources .s-msg { flex: 1 1 45%; min-width: 0; overflow-wrap: anywhere; }
+  #sources .bad { color: var(--security); } #sources .skip { color: var(--muted); }
+  main { max-width: 960px; margin: 0 auto;
+         padding: 12px max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            padding: 14px 16px; margin-bottom: 10px; }
+  .meta { font-size: 13px; color: var(--muted); display: flex; gap: 6px 8px; align-items: center; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+         padding: 1px 7px; border-radius: 4px; background: var(--chip); }
+  .tag.security { color: var(--security); } .tag.ai { color: var(--ai); }
+  .tag.tech { color: var(--tech); } .tag.quantum { color: var(--quantum); }
+  article h2 { font-size: 17px; line-height: 1.35; margin: 6px 0 4px; }
+  article h2 a { color: var(--text); text-decoration: none; }
+  article h2 a:hover { color: var(--accent); text-decoration: underline; }
+  article p { margin: 0; color: var(--muted); font-size: 15px; }
+  .also { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .also a { color: var(--accent); text-decoration: none; display: inline-block; padding: 2px 0; }
+  .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+  #more { display: block; width: 100%; height: 46px; margin-top: 4px; }
+  mark { background: #ffe58a; color: inherit; border-radius: 2px; }
+  @media (prefers-color-scheme: dark) { mark { background: #6b5a12; } }
+  @media (max-width: 520px) {
+    h1 { display: none; }               /* more room for search on phones */
+    #refresh .label { display: none; }
+    article { padding: 12px 14px; }
+    article h2 { font-size: 16.5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="row">
+      <h1>Tech News</h1>
+      <input id="q" type="search" placeholder="Search news…" autocomplete="off" enterkeyhint="search" aria-label="Search">
+      <button id="refresh" title="Get the latest news" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span class="label">Refresh</span>
+      </button>
+    </div>
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Topics"></div>
+    <div class="status"><span id="statusText">Loading…</span>
+      · <button id="toggleSources" aria-expanded="false">sources</button></div>
+    <div id="sources"></div>
+  </div>
+</header>
+<main><div id="list"><div class="empty">Loading articles…</div></div></main>
+
+<script>
+// Works in two modes, decided by data.json:
+//  live  (python app.py on your PC): the server fetches feeds; Refresh asks it to fetch now.
+//  static (GitHub Pages): a scheduled job publishes data.json; Refresh reloads the latest copy.
+const PAGE = 60;
+const state = { topic: "all", q: "", data: null, shown: PAGE };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else n.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) n.append(c);
+  return n;
+}
+
+function timeAgo(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  if (s < 7 * 86400) return Math.floor(s / 86400) + " d ago";
+  return new Date(iso).toLocaleDateString();
+}
+
+function terms() { return state.q.toLowerCase().split(/\s+/).filter(Boolean); }
+
+// Highlight search terms safely (text nodes only, never innerHTML).
+function highlight(text) {
+  const frag = document.createDocumentFragment();
+  const t = terms();
+  if (!t.length) { frag.append(text); return frag; }
+  const re = new RegExp("(" + t.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+  text.split(re).forEach((part, i) => frag.append(i % 2 ? el("mark", {}, part) : part));
+  return frag;
+}
+
+function filtered() {
+  if (!state.data) return [];
+  let items = state.data.articles;
+  if (state.topic !== "all") items = items.filter(a => a.topics.includes(state.topic));
+  const t = terms();
+  if (t.length) items = items.filter(a => {
+    const hay = (a.title + " " + a.summary + " " + a.source + " " +
+                 (a.also || []).map(s => s.source).join(" ")).toLowerCase();
+    return t.every(x => hay.includes(x));
+  });
+  return items;
+}
+
+function renderTabs() {
+  const d = state.data; if (!d) return;
+  const tabs = [{ id: "all", label: "All" }, ...d.topics];
+  $("tabs").replaceChildren(...tabs.map(t => {
+    const b = el("button", { class: "tab", "aria-pressed": String(t.id === state.topic) },
+                 t.label, el("span", { class: "n" }, String(d.counts[t.id] ?? 0)));
+    b.onclick = () => { state.topic = t.id; state.shown = PAGE; renderTabs(); renderArticles(); window.scrollTo(0, 0); };
+    return b;
+  }));
+}
+
+function renderStatus() {
+  const d = state.data; if (!d) return;
+  const real = d.sources.filter(x => !x.skipped);
+  const ok = real.filter(x => x.ok).length;
+  let text = d.refreshing ? "Fetching latest news…" :
+             (d.last_refresh ? `Updated ${timeAgo(d.last_refresh)}` : "Not fetched yet");
+  if (real.length) text += ` · ${ok}/${real.length} sources`;
+  $("statusText").textContent = text;
+  $("refresh").disabled = !!d.refreshing;
+  $("refresh").classList.toggle("spin", !!d.refreshing);
+  const labels = Object.fromEntries(d.topics.map(t => [t.id, t.label]));
+  $("sources").replaceChildren(...d.sources.map(x => el("div", {},
+    el("span", { class: "s-name" }, `${labels[x.topic] || x.topic} · ${x.name}`),
+    el("span", { class: "s-msg " + (x.ok ? "" : (x.skipped ? "skip" : "bad")) },
+       x.ok ? `${x.count} articles` : x.message))));
+}
+
+function renderArticles() {
+  const items = filtered();
+  if (!items.length) {
+    $("list").replaceChildren(el("div", { class: "empty" },
+      state.q ? `No articles match “${state.q}”.` :
+      (state.data && state.data.refreshing ? "Fetching the latest news…" : "No articles yet.")));
+    return;
+  }
+  const labels = Object.fromEntries(state.data.topics.map(t => [t.id, t.short || t.label]));
+  const nodes = items.slice(0, state.shown).map(a => {
+    const meta = el("div", { class: "meta" },
+      ...a.topics.map(t => el("span", { class: "tag " + t }, labels[t] || t)),
+      el("span", {}, a.source), el("span", {}, "·"),
+      el("time", { datetime: a.published, title: new Date(a.published).toLocaleString() },
+         a.date_known ? timeAgo(a.published) : "date unknown"));
+    const link = el("a", { href: a.url, target: "_blank", rel: "noopener noreferrer" }, highlight(a.title));
+    const node = el("article", {}, meta, el("h2", {}, link));
+    if (a.summary) node.append(el("p", {}, highlight(a.summary)));
+    if (a.also && a.also.length) {
+      const also = el("div", { class: "also" }, "Also covered by: ");
+      a.also.forEach((s, i) => {
+        if (i) also.append(", ");
+        also.append(el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.source));
+      });
+      node.append(also);
+    }
+    return node;
+  });
+  if (items.length > state.shown) {
+    const more = el("button", { id: "more" }, `Show more (${items.length - state.shown} left)`);
+    more.onclick = () => { state.shown += PAGE; renderArticles(); };
+    nodes.push(more);
+  }
+  $("list").replaceChildren(...nodes);
+}
+
+async function load(force) {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    const changed = force || !state.data || d.last_refresh !== state.data.last_refresh ||
+                    d.refreshing !== state.data.refreshing;
+    state.data = d;
+    renderTabs(); renderStatus();
+    if (changed) renderArticles();
+    return d;
+  } catch (e) {
+    $("statusText").textContent = "Can’t load news right now. Check your connection.";
+  }
+}
+
+let debounce;
+$("q").addEventListener("input", (e) => {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => { state.q = e.target.value.trim(); state.shown = PAGE; renderArticles(); }, 150);
+});
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); }); // hide phone keyboard
+
+$("refresh").onclick = async () => {
+  if (state.data && state.data.live) {
+    $("refresh").disabled = true;
+    try { await fetch("api/refresh", { method: "POST" }); } catch (e) {}
+    poll();
+  } else {
+    $("refresh").classList.add("spin");
+    await load(true);
+    setTimeout(() => $("refresh").classList.remove("spin"), 400);
+  }
+};
+$("toggleSources").onclick = () => {
+  const open = $("sources").classList.toggle("open");
+  $("toggleSources").setAttribute("aria-expanded", String(open));
+};
+
+// Check for new data: every 2 s while the server is fetching, otherwise every few minutes.
+let timer;
+async function poll() {
+  clearTimeout(timer);
+  const d = await load(false);
+  timer = setTimeout(poll, d && d.refreshing ? 2000 : (d && d.live ? 60000 : 300000));
+}
+// Phones pause background tabs: check again when the app comes back to the screen.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+setInterval(() => { if (state.data) renderStatus(); }, 60000); // keep "x min ago" current
+poll();
+</script>
+</body>
+</html>
